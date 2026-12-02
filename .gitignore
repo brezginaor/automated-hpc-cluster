@@ -1,0 +1,44 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+*.tfplan
+.plan.*
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Ansible generated files
+ansible/inventory.ini
+ansible/inventory.auto.ini
+ansible/inventory.manual.bak
+*.retry
+
+# Backups
+*.bak
+*~
+
+# Credentials
+clouds.yaml
+**/clouds.yaml
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Experiment logs
+experiments/*.log
+
+# Legacy playbooks
+ansible/configure_slurm.yml
+ansible/install_slurm.yml

@@ -1,0 +1,16 @@
+---
+- name: Configure cluster hostnames
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Update cluster hosts
+      ansible.builtin.blockinfile:
+        path: /etc/hosts
+        insertbefore: BOF
+        marker: "# {mark} CLOUD HPC HOSTS"
+        block: |
+          {{ hostvars[groups['controller'][0]].ansible_default_ipv4.address }} {{ groups['controller'][0] }}
+          {% for node in groups['workers'] %}
+          {{ hostvars[node].ansible_host }} {{ node }}
+          {% endfor %}

@@ -1,0 +1,73 @@
+---
+- name: Configure Slurm cluster
+  hosts: all
+  become: true
+
+  vars:
+    controller_memory_reserve_mb: 700
+    worker_memory_reserve_mb: 350
+
+  tasks:
+    - name: Create controller state directory
+      ansible.builtin.file:
+        path: /var/spool/slurmctld
+        state: directory
+        owner: slurm
+        group: slurm
+        mode: '0755'
+      when: inventory_hostname == groups['controller'][0]
+
+    - name: Create worker spool directory
+      ansible.builtin.file:
+        path: /var/spool/slurmd
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Distribute Slurm configuration
+      ansible.builtin.copy:
+        dest: /etc/slurm/slurm.conf
+        mode: '0644'
+        backup: true
+        content: |
+          ClusterName=cloud-hpc
+          SlurmctldHost={{ groups['controller'][0] }}
+          SlurmUser=slurm
+          AuthType=auth/munge
+          CredType=cred/munge
+          StateSaveLocation=/var/spool/slurmctld
+          SlurmdSpoolDir=/var/spool/slurmd
+          ProctrackType=proctrack/linuxproc
+          TaskPlugin=task/none
+          SelectType=select/cons_tres
+          SelectTypeParameters=CR_Core_Memory
+
+          {% set controller = groups['controller'][0] %}
+          NodeName={{ controller }} CPUs={{ hostvars[controller].ansible_processor_vcpus }} RealMemory={{ (hostvars[controller].ansible_memtotal_mb | int) - controller_memory_reserve_mb }} State=UNKNOWN
+
+          {% for node in groups['workers'] %}
+          NodeName={{ node }} NodeAddr={{ hostvars[node].ansible_host }} CPUs={{ hostvars[node].ansible_processor_vcpus }} RealMemory={{ (hostvars[node].ansible_memtotal_mb | int) - worker_memory_reserve_mb }} State=UNKNOWN
+          {% endfor %}
+
+          PartitionName=debug Nodes=ALL Default=YES MaxTime=INFINITE State=UP
+      register: slurm_config
+
+    - name: Ensure controller is running
+      ansible.builtin.systemd:
+        name: slurmctld
+        state: started
+        enabled: true
+      when: inventory_hostname == groups['controller'][0]
+
+    - name: Ensure compute service is running
+      ansible.builtin.systemd:
+        name: slurmd
+        state: started
+        enabled: true
+
+    - name: Reload Slurm configuration if changed
+      ansible.builtin.command: scontrol reconfigure
+      when:
+        - inventory_hostname == groups['controller'][0]
+        - slurm_config.changed

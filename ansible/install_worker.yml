@@ -1,0 +1,14 @@
+---
+- name: Install Slurm on compute workers
+  hosts: workers
+  become: true
+
+  tasks:
+    - name: Install Slurm and MUNGE
+      ansible.builtin.apt:
+        name:
+          - munge
+          - slurmd
+          - slurm-client
+        state: present
+        update_cache: true
