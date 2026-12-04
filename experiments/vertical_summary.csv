@@ -1,0 +1,4 @@
+scenario,flavor,tasks,median_sec,mean_sec,std_sec,median_compute_sec,speedup_vs_medium_1
+small_1,m1.small,1,55.1242,56.0755,2.500845922882893,55.004,
+medium_1,m1.medium,1,54.1105,53.841833333333334,1.96174686015636,53.979,1.0
+medium_2,m1.medium,2,27.7414,27.7852,0.5355450214501114,27.579,1.9505324172536356

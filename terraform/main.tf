@@ -21,6 +21,12 @@ variable "worker_count" {
   type    = number
   default = 1
 }
+
+variable "worker_flavors" {
+  type    = list(string)
+  default = []
+}
+
 variable "ansible_public_key_path" {
   description = "Path to Ansible public SSH key"
   type        = string
@@ -39,7 +45,7 @@ resource "openstack_compute_instance_v2" "worker" {
 
   name        = "brezgina-worker-${count.index + 1}"
   image_name  = "ubuntu-24.04"
-  flavor_name = "m1.small"
+  flavor_name = try(var.worker_flavors[count.index], "m1.small")
   key_pair    = "brezgina-key"
 
   network {

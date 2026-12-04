@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="380" viewBox="0 0 750 380">
+<rect width="100%" height="100%" fill="white"/>
+<text x="375" y="35" text-anchor="middle" font-size="21" font-family="sans-serif">m1.medium: parallel speedup</text>
+<line x1="65" y1="300" x2="710" y2="300" stroke="#444"/>
+<rect x="105" y="206.0" width="120" height="94.0" rx="4" fill="#4778b5"/>
+<text x="165" y="196.0" text-anchor="middle" font-size="17" font-family="sans-serif">1.00 x</text>
+<text x="165" y="327" text-anchor="middle" font-size="14" font-family="sans-serif">1 process</text>
+<rect x="310" y="116.7" width="120" height="183.3" rx="4" fill="#4778b5"/>
+<text x="370" y="106.7" text-anchor="middle" font-size="17" font-family="sans-serif">1.95 x</text>
+<text x="370" y="327" text-anchor="middle" font-size="14" font-family="sans-serif">2 processes</text>
+<text x="375" y="360" text-anchor="middle" font-size="12" font-family="sans-serif" fill="#666">Median of 3 runs</text>
+</svg>
